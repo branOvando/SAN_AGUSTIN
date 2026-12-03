@@ -55,7 +55,8 @@ app.use(cors({
   origin: [
     "http://localhost:5173",
     "http://localhost:4173",
-    "https://san-agustin-web.onrender.com"
+    "https://san-agustin-web.onrender.com",
+    process.env.FRONTEND_URL
   ]
 }));
 
@@ -67,6 +68,10 @@ app.use("/api/admin", rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false
 }));
+
+// ======================================
+// VERIFICAR ADMINISTRADOR
+// ======================================
 
 async function soloAdministrador(req, res, next) {
   try {
@@ -103,13 +108,19 @@ async function soloAdministrador(req, res, next) {
     }
 
     next();
+
   } catch (e) {
     console.error(e);
+
     res.status(500).json({
       error: "Error verificando autorización."
     });
   }
 }
+
+// ======================================
+// VALIDAR DATOS DEL CURSO
+// ======================================
 
 function validarCurso(c) {
   const maximos = {
@@ -118,7 +129,8 @@ function validarCurso(c) {
     area: 80,
     duracion: 60,
     descripcion: 3000,
-    modulo: 3000
+    modulo: 3000,
+    resolucion: 200
   };
 
   if (!c || typeof c !== "object" || Array.isArray(c)) {
@@ -157,33 +169,52 @@ function validarCurso(c) {
   return null;
 }
 
-// Comprobar el servidor
+// ======================================
+// COMPROBAR SERVIDOR
+// ======================================
+
 app.get("/", (_req, res) => {
   res.json({
     mensaje: "API del Centro San Agustín funcionando"
   });
 });
 
-// Página pública: obtener cursos
+// ======================================
+// OBTENER CURSOS
+// ======================================
+
 app.get("/api/cursos", async (_req, res) => {
   try {
     const resultado = await db.query(`
-      SELECT id, nombre, codigo, area, duracion,
-             horas, descripcion, modulo
+      SELECT
+        id,
+        nombre,
+        codigo,
+        area,
+        duracion,
+        horas,
+        descripcion,
+        modulo,
+        COALESCE(resolucion, '') AS resolucion
       FROM public.cursos
       ORDER BY id
     `);
 
     res.json(resultado.rows);
+
   } catch (e) {
     console.error(e);
+
     res.status(503).json({
       error: "No se pudieron cargar los cursos."
     });
   }
 });
 
-// Página pública: número de WhatsApp
+// ======================================
+// OBTENER WHATSAPP
+// ======================================
+
 app.get("/api/configuracion", async (_req, res) => {
   try {
     const resultado = await db.query(`
@@ -195,24 +226,34 @@ app.get("/api/configuracion", async (_req, res) => {
     res.json({
       whatsapp: resultado.rows[0]?.valor || ""
     });
+
   } catch (e) {
     console.error(e);
+
     res.status(503).json({
       error: "No se pudo cargar la configuración."
     });
   }
 });
 
-// Comprobar administrador
+// ======================================
+// COMPROBAR PERMISOS DEL ADMIN
+// ======================================
+
 app.get(
   "/api/admin/verificar",
   soloAdministrador,
   (_req, res) => {
-    res.json({ autorizado: true });
+    res.json({
+      autorizado: true
+    });
   }
 );
 
-// Administrador: actualizar curso
+// ======================================
+// ADMINISTRADOR: ACTUALIZAR CURSO
+// ======================================
+
 app.put(
   "/api/admin/cursos/:id",
   soloAdministrador,
@@ -238,17 +279,27 @@ app.put(
 
       const resultado = await db.query(`
         UPDATE public.cursos
-        SET nombre = $1,
-            codigo = $2,
-            area = $3,
-            duracion = $4,
-            horas = $5,
-            descripcion = $6,
-            modulo = $7,
-            actualizado_en = now()
-        WHERE id = $8
-        RETURNING id, nombre, codigo, area,
-                  duracion, horas, descripcion, modulo
+        SET
+          nombre = $1,
+          codigo = $2,
+          area = $3,
+          duracion = $4,
+          horas = $5,
+          descripcion = $6,
+          modulo = $7,
+          resolucion = $8,
+          actualizado_en = now()
+        WHERE id = $9
+        RETURNING
+          id,
+          nombre,
+          codigo,
+          area,
+          duracion,
+          horas,
+          descripcion,
+          modulo,
+          resolucion
       `, [
         c.nombre.trim(),
         c.codigo.trim(),
@@ -257,6 +308,7 @@ app.put(
         c.horas,
         c.descripcion.trim(),
         c.modulo.trim(),
+        c.resolucion.trim(),
         id
       ]);
 
@@ -267,11 +319,13 @@ app.put(
       }
 
       res.json({
-        mensaje: "Curso actualizado.",
+        mensaje: "Curso actualizado correctamente.",
         curso: resultado.rows[0]
       });
+
     } catch (e) {
       console.error(e);
+
       res.status(500).json({
         error: "No se pudo actualizar el curso."
       });
@@ -279,7 +333,10 @@ app.put(
   }
 );
 
-// Administrador: cambiar WhatsApp
+// ======================================
+// ADMINISTRADOR: CAMBIAR WHATSAPP
+// ======================================
+
 app.put(
   "/api/admin/whatsapp",
   soloAdministrador,
@@ -297,7 +354,10 @@ app.put(
       }
 
       await db.query(`
-        INSERT INTO public.configuracion (clave, valor)
+        INSERT INTO public.configuracion (
+          clave,
+          valor
+        )
         VALUES ('whatsapp', $1)
         ON CONFLICT (clave)
         DO UPDATE SET valor = EXCLUDED.valor
@@ -307,8 +367,10 @@ app.put(
         mensaje: "WhatsApp actualizado.",
         whatsapp: numero
       });
+
     } catch (e) {
       console.error(e);
+
       res.status(500).json({
         error: "No se pudo actualizar WhatsApp."
       });
@@ -316,13 +378,23 @@ app.put(
   }
 );
 
-// Ruta para direcciones inexistentes
+// ======================================
+// RUTAS INEXISTENTES
+// ======================================
+
 app.use((_req, res) => {
   res.status(404).json({
     error: "Ruta no encontrada."
   });
 });
 
+// ======================================
+// INICIAR SERVIDOR
+// ======================================
+
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Servidor San Agustín: puerto ${PORT}`);
+  console.log("----------------------------------");
+  console.log("SERVIDOR SAN AGUSTÍN INICIADO");
+  console.log(`Puerto: ${PORT}`);
+  console.log("----------------------------------");
 });

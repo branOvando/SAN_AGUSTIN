@@ -33,14 +33,13 @@ import {
 } from "./types";
 
 // ======================================
-// TIPOS Y CONFIGURACION
+// TIPOS Y NAVEGACION
 // ======================================
 
 type Vista =
   | "inicio"
   | "cursos"
   | "nosotros"
-  | "instalaciones"
   | "contacto"
   | "admin";
 
@@ -51,12 +50,11 @@ const opciones: {
   { nombre: "Inicio", vista: "inicio" },
   { nombre: "Cursos", vista: "cursos" },
   { nombre: "Nosotros", vista: "nosotros" },
-  { nombre: "Instalaciones", vista: "instalaciones" },
   { nombre: "Contacto", vista: "contacto" }
 ];
 
 // ======================================
-// FOTOGRAFIAS DE LAS INSTALACIONES
+// FOTOGRAFIAS INSTITUCIONALES
 // ======================================
 
 const instalacionesGaleria = [
@@ -98,6 +96,10 @@ const instalacionesGaleria = [
   }
 ];
 
+// ======================================
+// DETECTAR PAGINA DESDE URL
+// ======================================
+
 function vistaDesdeUrl(): Vista {
   const ruta = window.location.pathname
     .replace(/^\/+|\/+$/g, "");
@@ -105,8 +107,10 @@ function vistaDesdeUrl(): Vista {
   if (ruta === "admin") return "admin";
   if (ruta === "cursos") return "cursos";
   if (ruta === "nosotros") return "nosotros";
-  if (ruta === "instalaciones") return "instalaciones";
   if (ruta === "contacto") return "contacto";
+
+  // Compatibilidad con el enlace anterior.
+  if (ruta === "instalaciones") return "nosotros";
 
   return "inicio";
 }
@@ -172,6 +176,7 @@ function RedesSociales() {
         title="Instagram"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
+
           <rect
             x="3"
             y="3"
@@ -198,6 +203,7 @@ function RedesSociales() {
             r="1"
             fill="currentColor"
           />
+
         </svg>
 
         <span>Instagram</span>
@@ -212,10 +218,12 @@ function RedesSociales() {
         title="TikTok"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
+
           <path
             fill="currentColor"
             d="M14 2h4c.2 3 1.8 4.5 4 5v4c-2.3 0-4.2-.8-5-1.5V17a6 6 0 1 1-6-6v4a2 2 0 1 0 2 2V2z"
           />
+
         </svg>
 
         <span>TikTok</span>
@@ -254,10 +262,13 @@ function GaleriaInstalaciones() {
   useEffect(() => {
     if (imagenActiva === null) return;
 
-    const overflowAnterior = document.body.style.overflow;
+    const overflowAnterior =
+      document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
 
     function manejarTeclado(e: KeyboardEvent) {
+
       if (e.key === "Escape") {
         setImagenActiva(null);
       }
@@ -285,13 +296,15 @@ function GaleriaInstalaciones() {
     );
 
     return () => {
-      document.body.style.overflow = overflowAnterior;
+      document.body.style.overflow =
+        overflowAnterior;
 
       window.removeEventListener(
         "keydown",
         manejarTeclado
       );
     };
+
   }, [imagenActiva, total]);
 
   const fotografia =
@@ -301,6 +314,7 @@ function GaleriaInstalaciones() {
 
   return (
     <>
+
       <div className="gallery-cards">
 
         {instalacionesGaleria.map((item, indice) => (
@@ -315,7 +329,9 @@ function GaleriaInstalaciones() {
               <button
                 type="button"
                 className="facility-photo-button"
-                onClick={() => setImagenActiva(indice)}
+                onClick={() =>
+                  setImagenActiva(indice)
+                }
                 aria-label={`Ampliar fotografía: ${item.titulo}`}
               >
 
@@ -357,7 +373,9 @@ function GaleriaInstalaciones() {
               <button
                 type="button"
                 className="text-action facility-view"
-                onClick={() => setImagenActiva(indice)}
+                onClick={() =>
+                  setImagenActiva(indice)
+                }
               >
                 Ver fotografía completa
                 <ArrowRight size={17} />
@@ -454,10 +472,12 @@ function GaleriaInstalaciones() {
 // ======================================
 
 export default function App() {
+
   const [vista, setVista] =
     useState<Vista>(vistaDesdeUrl);
 
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] =
+    useState(false);
 
   const [cursos, setCursos] =
     useState<Curso[]>([]);
@@ -468,7 +488,8 @@ export default function App() {
   const [whatsapp, setWhatsapp] =
     useState("59172235222");
 
-  const [error, setError] = useState("");
+  const [error, setError] =
+    useState("");
 
   // ======================================
   // OBTENER CURSOS
@@ -524,10 +545,29 @@ export default function App() {
   }
 
   useEffect(() => {
+
     void obtenerCursos();
     void obtenerWhatsApp();
 
+    // Redireccionar el antiguo enlace de instalaciones.
+
+    function corregirRuta() {
+      const ruta = window.location.pathname
+        .replace(/^\/+|\/+$/g, "");
+
+      if (ruta === "instalaciones") {
+        window.history.replaceState(
+          {},
+          "",
+          "/nosotros"
+        );
+      }
+    }
+
+    corregirRuta();
+
     const volver = () => {
+      corregirRuta();
       setVista(vistaDesdeUrl());
       setCursoDetalle(null);
       setMenu(false);
@@ -544,6 +584,7 @@ export default function App() {
         volver
       );
     };
+
   }, []);
 
   // ======================================
@@ -551,10 +592,15 @@ export default function App() {
   // ======================================
 
   function navegar(nueva: Vista) {
+
     const ruta =
       nueva === "inicio" ? "/" : `/${nueva}`;
 
-    window.history.pushState({}, "", ruta);
+    window.history.pushState(
+      {},
+      "",
+      ruta
+    );
 
     setVista(nueva);
     setCursoDetalle(null);
@@ -567,6 +613,7 @@ export default function App() {
   }
 
   function abrirDetalle(curso: Curso) {
+
     setVista("cursos");
     setCursoDetalle(curso);
     setMenu(false);
@@ -588,7 +635,9 @@ export default function App() {
   // ======================================
 
   function catalogo(lista: Curso[]) {
+
     return (
+
       <div className="courses-grid">
 
         {lista.map(curso => (
@@ -634,7 +683,9 @@ export default function App() {
 
               <button
                 className="text-action"
-                onClick={() => abrirDetalle(curso)}
+                onClick={() =>
+                  abrirDetalle(curso)
+                }
               >
                 Ver detalles
                 <ArrowRight size={17} />
@@ -647,6 +698,7 @@ export default function App() {
         ))}
 
       </div>
+
     );
   }
 
@@ -655,6 +707,7 @@ export default function App() {
   // ======================================
 
   if (vista === "admin") {
+
     return (
       <Admin
         cursos={cursos}
@@ -664,12 +717,16 @@ export default function App() {
         volver={() => navegar("inicio")}
       />
     );
+
   }
 
   return (
+
     <>
 
-      {/* BARRA DE NAVEGACION */}
+      {/* ==================================
+          BARRA DE NAVEGACION
+          ================================== */}
 
       <header className="header">
 
@@ -677,7 +734,9 @@ export default function App() {
 
           <button
             className="brand"
-            onClick={() => navegar("inicio")}
+            onClick={() =>
+              navegar("inicio")
+            }
             aria-label="Ir a Inicio"
           >
 
@@ -767,7 +826,9 @@ export default function App() {
 
                 <button
                   className="btn btn-gold"
-                  onClick={() => navegar("cursos")}
+                  onClick={() =>
+                    navegar("cursos")
+                  }
                 >
                   Ver nuestros cursos
                   <ArrowRight size={18} />
@@ -790,7 +851,7 @@ export default function App() {
               <img
                 className="institution-photo"
                 src="/images/instalacion1.jpg"
-                alt="Instalaciones del centro"
+                alt="Ingreso principal del centro"
               />
 
               <div>
@@ -817,7 +878,9 @@ export default function App() {
 
                 <button
                   className="btn btn-wine"
-                  onClick={() => navegar("nosotros")}
+                  onClick={() =>
+                    navegar("nosotros")
+                  }
                 >
                   Conocer más
                   <ArrowRight size={17} />
@@ -862,7 +925,9 @@ export default function App() {
 
                 <button
                   className="btn btn-wine"
-                  onClick={() => navegar("cursos")}
+                  onClick={() =>
+                    navegar("cursos")
+                  }
                 >
                   Ver todos los cursos
                   <ArrowRight size={17} />
@@ -893,35 +958,51 @@ export default function App() {
               <div className="benefits">
 
                 <div>
+
                   <GraduationCap />
+
                   <h3>Formación técnica</h3>
+
                   <p>
                     Programas para desarrollar competencias.
                   </p>
+
                 </div>
 
                 <div>
+
                   <BookOpen />
+
                   <h3>Aprendizaje práctico</h3>
+
                   <p>
                     Integración de conocimientos y práctica.
                   </p>
+
                 </div>
 
                 <div>
+
                   <Users />
+
                   <h3>Crecimiento personal</h3>
+
                   <p>
                     Desarrollo de habilidades y capacidades.
                   </p>
+
                 </div>
 
                 <div>
+
                   <Award />
+
                   <h3>Oportunidades</h3>
+
                   <p>
                     Preparación orientada al ámbito laboral.
                   </p>
+
                 </div>
 
               </div>
@@ -929,6 +1010,8 @@ export default function App() {
             </div>
 
           </section>
+
+          {/* LLAMADO A LA ACCION */}
 
           <section className="cta">
 
@@ -1027,7 +1110,9 @@ export default function App() {
 
               <button
                 className="text-action"
-                onClick={() => setCursoDetalle(null)}
+                onClick={() =>
+                  setCursoDetalle(null)
+                }
               >
                 ← Volver a todos los cursos
               </button>
@@ -1071,9 +1156,11 @@ export default function App() {
                     .map(texto => texto.trim())
                     .filter(Boolean)
                     .map((texto, i) => (
+
                       <li key={i}>
                         {texto}
                       </li>
+
                     ))}
 
                 </ul>
@@ -1114,10 +1201,12 @@ export default function App() {
                 </p>
 
                 {cursoDetalle.codigo && (
+
                   <p>
                     <b>Código:</b>{" "}
                     {cursoDetalle.codigo}
                   </p>
+
                 )}
 
                 <p>
@@ -1136,12 +1225,14 @@ export default function App() {
       )}
 
       {/* ==================================
-          NOSOTROS
+          NOSOTROS E INSTALACIONES
           ================================== */}
 
       {vista === "nosotros" && (
 
         <main>
+
+          {/* TITULO INSTITUCIONAL */}
 
           <section className="page-banner">
 
@@ -1164,6 +1255,8 @@ export default function App() {
 
           </section>
 
+          {/* QUIENES SOMOS */}
+
           <section className="section">
 
             <div className="container intro-grid">
@@ -1171,7 +1264,7 @@ export default function App() {
               <img
                 className="institution-photo"
                 src="/images/instalacion2.jpg"
-                alt="Centro San Agustín"
+                alt="Aula del Centro San Agustín"
               />
 
               <div>
@@ -1311,7 +1404,7 @@ export default function App() {
 
           </section>
 
-          {/* VALORES */}
+          {/* VALORES INSTITUCIONALES */}
 
           <section className="section soft-section">
 
@@ -1412,102 +1505,96 @@ export default function App() {
 
           </section>
 
-        </main>
+          {/* ==================================
+              INSTALACIONES DENTRO DE NOSOTROS
+              ================================== */}
 
-      )}
-
-      {/* ==================================
-          NUEVA PAGINA DE INSTALACIONES
-          ================================== */}
-
-      {vista === "instalaciones" && (
-
-        <main>
-
-          <section className="page-banner">
+          <section
+            className="section"
+            id="instalaciones"
+          >
 
             <div className="container">
-
-              <span className="eyebrow">
-                INFRAESTRUCTURA
-              </span>
-
-              <h1>Nuestras instalaciones</h1>
-
-              <p>
-                Conoce los espacios que forman parte
-                de nuestro centro de capacitación técnica.
-              </p>
-
-            </div>
-
-          </section>
-
-          <section className="section">
-
-            <div className="container">
-
-              {/* DATOS DE INFRAESTRUCTURA */}
-
-              <div className="stats">
-
-                <div>
-                  <strong>2.550 m²</strong>
-                  <span>Superficie del terreno</span>
-                </div>
-
-                <div>
-                  <strong>4.080 m²</strong>
-                  <span>Superficie construida</span>
-                </div>
-
-                <div>
-                  <strong>4</strong>
-                  <span>Plantas</span>
-                </div>
-
-                <div>
-                  <strong>28</strong>
-                  <span>Aulas de 6 × 10 m</span>
-                </div>
-
-              </div>
-
-              {/* NUEVA GALERIA */}
 
               <div className="section-heading">
 
                 <span className="eyebrow">
-                  GALERÍA DE INSTALACIONES
+                  INFRAESTRUCTURA
                 </span>
 
-                <h2>
-                  Espacios que fortalecen tu formación
-                </h2>
+                <h2>Nuestras instalaciones</h2>
 
                 <p>
-                  Conoce nuestras aulas, ambientes
-                  administrativos y espacios destinados
-                  al aprendizaje.
+                  Conoce los espacios que forman parte
+                  de nuestro centro de capacitación técnica,
+                  destinados al aprendizaje y al desarrollo
+                  de nuestros participantes.
                 </p>
 
                 <div className="gallery-heading-line" />
 
               </div>
 
+              {/* ESTADISTICAS */}
+
+              <div className="stats">
+
+                <div>
+
+                  <strong>2.550 m²</strong>
+
+                  <span>
+                    Superficie del terreno
+                  </span>
+
+                </div>
+
+                <div>
+
+                  <strong>4.080 m²</strong>
+
+                  <span>
+                    Superficie construida
+                  </span>
+
+                </div>
+
+                <div>
+
+                  <strong>4</strong>
+
+                  <span>Plantas</span>
+
+                </div>
+
+                <div>
+
+                  <strong>28</strong>
+
+                  <span>Aulas de 6 × 10 m</span>
+
+                </div>
+
+              </div>
+
+              {/* GALERIA RESPONSIVE */}
+
               <GaleriaInstalaciones />
 
               <p className="gallery-hint">
+
                 <Maximize2 size={15} />
+
                 Selecciona una fotografía para verla
                 en tamaño completo.
+
               </p>
 
             </div>
 
           </section>
 
-          {/* AMBIENTES */}
+          {/* AMBIENTES E INFRAESTRUCTURA */}
 
           <section className="section soft-section">
 
@@ -1604,6 +1691,7 @@ export default function App() {
                 <div className="contact-items">
 
                   <p>
+
                     <MapPin />
 
                     <span>
@@ -1611,27 +1699,34 @@ export default function App() {
                       Av. Suárez Miranda y 23 de Marzo,
                       Zona Central, Quillacollo.
                     </span>
+
                   </p>
 
                   <p>
+
                     <Phone />
 
                     <span>
                       WhatsApp: +{whatsapp}
                     </span>
+
                   </p>
 
                   <p>
+
                     <Mail />
 
                     <span className="contact-email">
                       {CORREO}
                     </span>
+
                   </p>
 
                 </div>
 
                 <WhatsApp numero={whatsapp} />
+
+                {/* REDES SOCIALES */}
 
                 <div className="contact-social">
 
@@ -1652,6 +1747,8 @@ export default function App() {
                 </div>
 
               </div>
+
+              {/* UBICACION */}
 
               <div className="contact-card">
 
@@ -1707,6 +1804,8 @@ export default function App() {
 
           </div>
 
+          {/* MENU SIMPLIFICADO */}
+
           <div>
 
             <h3>Explora</h3>
@@ -1715,7 +1814,9 @@ export default function App() {
 
               <button
                 key={opcion.vista}
-                onClick={() => navegar(opcion.vista)}
+                onClick={() =>
+                  navegar(opcion.vista)
+                }
               >
                 {opcion.nombre}
               </button>
@@ -1767,7 +1868,9 @@ export default function App() {
 
       </footer>
 
-      {/* WHATSAPP FLOTANTE */}
+      {/* ==================================
+          WHATSAPP FLOTANTE
+          ================================== */}
 
       <a
         className="whatsapp-floating"
@@ -1787,5 +1890,6 @@ export default function App() {
       </a>
 
     </>
+
   );
 }

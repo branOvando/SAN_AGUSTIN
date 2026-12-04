@@ -1,0 +1,420 @@
+
+/* ==========================================
+   SAN AGUSTIN
+   FOTOGRAFIAS RESPONSIVE
+   ========================================== */
+
+/* ==========================================
+   FOTOGRAFIAS DE INICIO Y NOSOTROS
+   ========================================== */
+
+.intro-grid {
+  align-items: center;
+}
+
+.institution-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+  min-width: 0;
+
+  object-fit: contain;
+  object-position: center;
+
+  background: #f7f4ee;
+  padding: 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 12px;
+
+  box-shadow: 0 8px 25px #35132312;
+
+  margin: 0 auto;
+}
+
+/* ==========================================
+   GALERIA DE INSTALACIONES
+   ========================================== */
+
+.gallery-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  align-items: stretch;
+}
+
+.facility-card {
+  min-width: 0;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  background: white;
+  border: 1px solid #e4d8cb;
+  border-radius: 13px;
+
+  overflow: hidden;
+
+  box-shadow: 0 6px 24px #3513230c;
+}
+
+.facility-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 16px 38px #35132318;
+}
+
+/* Marco de las fotografias */
+
+.facility-image-wrapper {
+  width: 100%;
+  padding: 13px 13px 0;
+  background: white;
+}
+
+/* Recuadro adaptable */
+
+.facility-photo-button {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+
+  padding: 12px;
+  border: 1px solid #eee4d8;
+  border-radius: 9px;
+
+  overflow: hidden;
+
+  background: linear-gradient(
+    145deg,
+    #f9f5ef,
+    #eee6dc
+  );
+
+  cursor: zoom-in;
+}
+
+/* Mostrar toda la fotografia sin recortes */
+
+.facility-photo-button img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+  object-position: center !important;
+
+  border-radius: 5px;
+
+  transform: none;
+
+  transition: opacity .25s ease;
+}
+
+/* Evitar recortes al pasar el mouse */
+
+.facility-card:hover .facility-photo-button img {
+  transform: none;
+  opacity: .97;
+}
+
+/* Evitar sombras encima del letrero */
+
+.facility-photo-shade {
+  display: none;
+}
+
+/* Numero de fotografia */
+
+.facility-photo-index {
+  top: 10px;
+  left: 10px;
+
+  padding: 8px 12px;
+
+  color: white;
+  background: var(--wine);
+
+  border-bottom: 2px solid var(--gold);
+  border-radius: 5px;
+
+  font-size: 18px;
+  z-index: 2;
+}
+
+/* Boton para ampliar */
+
+.facility-expand {
+  right: 12px;
+  bottom: 12px;
+
+  width: 42px;
+  height: 42px;
+
+  background: white;
+  color: var(--wine);
+
+  border: 1px solid var(--line);
+  border-radius: 50%;
+
+  box-shadow: 0 4px 15px #0002;
+
+  z-index: 2;
+}
+
+/* Contenido de la tarjeta */
+
+.facility-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  padding: 26px;
+}
+
+.facility-content h3 {
+  font-size: clamp(23px, 2.5vw, 29px);
+  line-height: 1.3;
+}
+
+.facility-content p {
+  flex: 1;
+}
+
+.facility-view {
+  margin-top: auto;
+}
+
+/* ==========================================
+   VISOR DE FOTOGRAFIAS COMPLETAS
+   ========================================== */
+
+.gallery-modal-content {
+  width: min(100%, 1100px);
+  min-width: 0;
+}
+
+.gallery-modal-content > img {
+  display: block;
+
+  width: auto;
+  height: auto;
+
+  max-width: 100%;
+  max-height: 68vh;
+  max-height: 68dvh;
+
+  object-fit: contain;
+  object-position: center;
+
+  margin: 0 auto;
+}
+
+/* ==========================================
+   RESPONSIVE TABLETAS
+   ========================================== */
+
+@media (max-width: 1000px) {
+
+  .institution-photo {
+    width: 100%;
+    height: auto;
+    max-height: 560px;
+    object-fit: contain;
+  }
+
+  .gallery-cards {
+    gap: 24px;
+  }
+
+  .facility-photo-button {
+    aspect-ratio: 4 / 5;
+    height: auto;
+  }
+
+  .facility-photo-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .facility-content {
+    padding: 23px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE CELULARES
+   ========================================== */
+
+@media (max-width: 800px) {
+
+  /* Inicio y Nosotros */
+
+  .intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .institution-photo {
+    width: 100%;
+    height: auto;
+    max-width: 540px;
+    max-height: none;
+
+    object-fit: contain;
+    object-position: center;
+
+    padding: 9px;
+    border-radius: 10px;
+  }
+
+  /* Galeria de instalaciones */
+
+  .gallery-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .facility-card {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .facility-image-wrapper {
+    padding: 10px 10px 0;
+  }
+
+  .facility-photo-button {
+    width: 100%;
+    height: auto;
+
+    aspect-ratio: auto;
+
+    padding: 7px;
+
+    background: #f7f4ee;
+  }
+
+  /* Mantener la proporcion original */
+
+  .facility-photo-button img {
+    width: 100%;
+    height: auto;
+
+    max-width: 100%;
+    max-height: none;
+
+    object-fit: contain;
+    object-position: center !important;
+  }
+
+  .facility-content {
+    padding: 22px;
+  }
+
+  .facility-content h3 {
+    font-size: 25px;
+  }
+
+  .facility-content p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .facility-photo-index {
+    top: 12px;
+    left: 12px;
+    font-size: 16px;
+  }
+
+  .facility-expand {
+    width: 38px;
+    height: 38px;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  /* Visor de fotografias */
+
+  .gallery-modal {
+    padding: 65px 42px 25px;
+  }
+
+  .gallery-modal-content > img {
+    width: auto;
+    height: auto;
+
+    max-width: 100%;
+    max-height: 63vh;
+    max-height: 63dvh;
+
+    object-fit: contain;
+  }
+}
+
+/* ==========================================
+   CELULARES PEQUENOS
+   ========================================== */
+
+@media (max-width: 380px) {
+
+  .institution-photo {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 6px;
+  }
+
+  .facility-image-wrapper {
+    padding: 7px 7px 0;
+  }
+
+  .facility-photo-button {
+    padding: 5px;
+  }
+
+  .facility-photo-button img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+
+  .facility-content {
+    padding: 20px 18px;
+  }
+
+  .facility-content h3 {
+    font-size: 23px;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .facility-photo-button img,
+  .facility-card {
+    transition: none;
+  }
+
+  .facility-card:hover {
+    transform: none;
+  }
+}
